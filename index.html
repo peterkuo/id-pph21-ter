@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Indonesia PPh 21 TER Tax Calculator (PMK 168/2023 &amp; PP 58/2023) — compute monthly TER Category A/B/C withholding, THR impact, and December Pasal 17 annual reconciliation offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ID PPh 21 TER Tax Calc">
+  <meta property="og:description" content="Calculate Indonesia PPh 21 monthly TER (Category A/B/C by PTKP TK/0–K/3), THR tax jumps, and December Pasal 17 reconciliation offline.">
+  <title>ID PPh 21 TER Tax Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ID PPh 21 TER Tax Calc</strong>
+          <span class="region-badge" data-text="regionBadge">ID Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Jan–Nov monthly PPh 21 (TER)</span>
+        <span id="catBadge" class="status-pill" data-cat="A">TER Category A · 2%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyTaxValue" dir="ltr">Rp 200.000</output>
+        <span class="sub-unit" data-text="perMonthUnit">/ mo</span>
+      </div>
+      <div id="takeHomeLine" class="muted num"></div>
+      <div class="hero-recon">
+        <div class="recon-mini">
+          <span data-text="janNovLabel">Jan–Nov withheld (11 mos)</span>
+          <strong id="janNovValue" class="num" dir="ltr">Rp 0</strong>
+        </div>
+        <div class="recon-mini">
+          <span id="decAdjLabel" data-text="decDueLabel">Dec adjustment</span>
+          <strong id="decAdjValue" class="num" dir="ltr">Rp 0</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <span class="label" data-text="ptkpLabel">PTKP status (Determines TER Category A / B / C)</span>
+          <small id="ptkpLimitText" class="muted num"></small>
+        </div>
+        <div class="ptkp-grid" role="group" aria-label="PTKP Status">
+          <button type="button" class="ptkp-btn" data-ptkp="TK/0"><strong>TK/0</strong><small>Cat. A</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="TK/1"><strong>TK/1</strong><small>Cat. A</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="K/0"><strong>K/0</strong><small>Cat. A</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="TK/2"><strong>TK/2</strong><small>Cat. B</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="TK/3"><strong>TK/3</strong><small>Cat. B</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="K/1"><strong>K/1</strong><small>Cat. B</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="K/2"><strong>K/2</strong><small>Cat. B</small></button>
+          <button type="button" class="ptkp-btn" data-ptkp="K/3"><strong>K/3</strong><small>Cat. C</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label for="gross" class="label" data-text="grossLabel">Monthly gross salary (IDR)</label>
+          <small id="grossDisplay" class="muted num" dir="ltr"></small>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-500000">−500k</button>
+          <input id="gross" type="number" inputmode="numeric" min="0" max="5000000000" step="100000" value="10000000">
+          <button id="grossUp" type="button" aria-label="+500000">+500k</button>
+        </div>
+        <input id="grossRange" type="range" min="3000000" max="60000000" step="250000" value="10000000" aria-label="Monthly gross salary slider">
+        <small class="muted" data-text="grossHint"></small>
+      </div>
+
+      <div class="sub-inputs">
+        <div class="field">
+          <label for="thr" class="label" data-text="thrLabel">Annual THR / Bonus (IDR)</label>
+          <div class="inline-ctrl">
+            <input id="thr" type="number" inputmode="numeric" min="0" max="5000000000" step="500000" value="0">
+            <button id="thrZero" type="button" class="chip-btn" data-text="thrZero">No THR</button>
+            <button id="thrOneMonth" type="button" class="chip-btn" data-text="thrOneMonth">1× Gross</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pension" class="label" data-text="pensionLabel">Monthly pension / JHT+JP (IDR)</label>
+          <div class="inline-ctrl">
+            <input id="pension" type="number" inputmode="numeric" min="0" max="100000000" step="50000" value="0">
+            <button id="pensionZero" type="button" class="chip-btn" data-text="pensionZero">Rp 0</button>
+            <button id="pensionAuto" type="button" class="chip-btn" data-text="pensionAuto">BPJS ~3%</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="thrImpactNote" class="thr-callout" hidden></p>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title">TER Rate Ladder — Cat. A</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-rate"></i><span data-text="chartLegendRate">TER % step</span></span>
+          <span class="leg-item"><i class="swatch swatch-reg"></i><span data-text="chartLegendRegular">Monthly gross</span></span>
+          <span id="thrLegend" class="leg-item" hidden><i class="swatch swatch-thr"></i><span data-text="chartLegendThr">THR month</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="terSvg" viewBox="0 0 640 216" role="img" aria-label="TER rate ladder chart"></svg>
+      </div>
+
+      <p id="nextBracketNote" class="muted num"></p>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="reconAnnualGross">Annual gross</span>
+          <strong id="bdAnnualGross" class="num" dir="ltr">Rp 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="reconDeductions">Biaya Jabatan + Pension</span>
+          <strong id="bdDeductions" class="num" dir="ltr">Rp 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="reconPkp">Taxable income (PKP)</span>
+          <strong id="bdPkp" class="num" dir="ltr">Rp 0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="reconAnnualTax">Pasal 17 annual tax</span>
+          <strong id="bdAnnualTax" class="num accent-text" dir="ltr">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="rulesHeading">How PMK 168/2023 TER &amp; December Reconciliation Work</h3>
+      <p class="rich-note" data-rich="rulesP1"></p>
+      <p class="rich-note" data-rich="rulesP2"></p>
+      <p class="rich-note" data-rich="rulesP3"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Constants (2025–2026)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="id-pph21-ter.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-pph21-ter&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
