@@ -5,7 +5,7 @@
 - **Slug / Repo**：`id-pph21-ter` / `peterkuo/id-pph21-ter`
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`ID`**（Indonesia；公開清單 `webApps` 標記 `data-region="ID"`）。
 - **語系政策**：依規範，Beta 期產品內文 UI 支援 `id` + `en`（首選不支援回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附印尼地區標示。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）。
 
 ## 預覽編號與離線單檔
 - 執行 `node tools/icons.mjs` 產生圖示、`node tools/prepare-preview.mjs` 確認 `v001` 並建置 `offline.html`。
@@ -53,3 +53,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pph21-ter
 - **正式網址**：https://peterkuo.github.io/id-pph21-ter/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs id-pph21-ter --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 2 修繕紀錄（v002）
+- 補上全域 `[hidden] { display: none !important; }`（R105），修復 No THR 狀態下 `.leg-item` flex 覆蓋 `[hidden]` 導致 `#thrLegend` 誤顯。
+- 補上 `#toast:not(:popover-open):not(.show) { display: none; }`（R154），避免 popover 關閉時仍被 `inline-flex` 顯示。
+- 升版至 `v002`、重建 `offline.html`、封存 `history/v001.html`。
