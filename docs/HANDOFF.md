@@ -45,3 +45,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pph21-ter
 ## 已知限制與下一步
 - 僅計算全年任職 12 個月的一般固定員工（Pegawai Tetap）；年中入職／離職或非固定領薪／自由業情境請以完整薪資單與 1721-A1 為準。
 - 待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`；日後轉正（移除 `Beta`）前再補齊 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:03:19.031Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/id-pph21-ter（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/id-pph21-ter/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs id-pph21-ter --sync --queue` 投遞至 `webApps` 待合批收錄。
