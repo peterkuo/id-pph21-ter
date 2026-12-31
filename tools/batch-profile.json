@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ID-PPH21-AMOUNT-001: Whole non-negative IDR up to 5,000,000,000 with Indonesian dot grouping and comma/dot decimal rejection",
+      "regional": true
+    },
+    "grossField": {
+      "kind": "field",
+      "basis": "ID-PPH21-FIELD-GROSS-001: Invalid or out-of-range grossMonthlyIdr retracts pph21MonthlyIdr cleanly",
+      "regional": true
+    },
+    "thrField": {
+      "kind": "field",
+      "basis": "ID-PPH21-FIELD-THR-001: Invalid THR retracts decemberTaxIdr cleanly",
+      "regional": true
+    },
+    "pensionField": {
+      "kind": "field",
+      "basis": "ID-PPH21-FIELD-PENSION-001: Invalid monthly pension retracts pkpIdr cleanly",
+      "regional": true
+    },
+    "catAZeroToQuarterBoundary": {
+      "kind": "boundary",
+      "basis": "ID-PPH21-CAT-A-0-TO-025-PER11: PP 58/2023 Cat A 5,400,000 (0%) vs 5,400,001 (0.25% -> 13,500) vs 5,400,200 (0.25% half-up -> 13,501)",
+      "regional": true
+    },
+    "catBZeroToQuarterBoundary": {
+      "kind": "boundary",
+      "basis": "ID-PPH21-CAT-B-0-TO-025: PP 58/2023 Cat B 6,200,000 (0%) vs 6,200,001 (0.25% -> 15,500) vs 6,500,001 (0.50% -> 32,500)",
+      "regional": true
+    },
+    "catCZeroAndTopBoundary": {
+      "kind": "boundary",
+      "basis": "ID-PPH21-CAT-C-TOP: PP 58/2023 Cat C 6,600,000 (0%) vs 6,600,001 (0.25% -> 16,500) vs 1,419,000,001 (34% -> 482,460,000)",
+      "regional": true
+    },
+    "pkpThousandFloorBoundary": {
+      "kind": "boundary",
+      "basis": "ID-PPH21-PKP-FLOOR-1000: UU PPh Art. 17(4) PKP always floors down to nearest Rp 1,000",
+      "regional": true
+    }
+  }
+}

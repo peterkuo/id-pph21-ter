@@ -5,56 +5,45 @@
 - **Slug / Repo**：`id-pph21-ter` / `peterkuo/id-pph21-ter`
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`ID`**（Indonesia；公開清單 `webApps` 標記 `data-region="ID"`）。
 - **語系政策**：依規範，Beta 期產品內文 UI 支援 `id` + `en`（首選不支援回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附印尼地區標示。
-- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）。
+- **目前版本**：`v003 · Beta`（`version.js` 為 `v003`，頁首純文字低調顯示 `v003 · Beta by TaiOne`）。
 
-## 預覽編號與離線單檔
-- 執行 `node tools/icons.mjs` 產生圖示、`node tools/prepare-preview.mjs` 確認 `v001` 並建置 `offline.html`。
-- `offline.html` 為單檔零 CDN 離線包，僅保留 `#moreApps`（`https://peterkuo.github.io/webApps/`）與 `#feedback`（`https://peterkuo.github.io/webApps/feedback/`）兩項精確外部白名單連結，含完整 MIT License。
+## A 軌 `calculator-kit` 同位取代紀錄（v003）
+- **R0 雙核確認**：`node tools/check-law-spec.mjs id-pph21-ter --require-r0-verified` → `R0-VERIFIED`（`docs/LAW-SPEC.md`）。
+- **架構換代**：
+  - 新增 `tools/calculator-kit/descriptor.json`（純宣告式 BigInt DAG，涵蓋 PTKP 8 狀態、PP 58/2023 TER A/B/C 共 125 級距、THR 跳級、Biaya Jabatan 5% 上限 Rp 6M、PKP 向下取整至千位 Rp、UU 7/2021 Pasal 17 累進稅率與 BPJS JHT 2%＋JP 1% 預估）。
+  - 新增 `tools/oracles/index.json`（17 筆獨立推導 Oracle，含 `LAW-SPEC.md` 5 筆案例與 `PER-11/PJ/2025 Pasal 129(3)` 半元進位邊界）。
+  - 編譯產出 16 份單倉自含檔案（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）。
+  - `calc.js` 改為薄相容層，單一事實來源為 `CalculatorDescriptor` 與 `CalculatorKit.createCalculatorEngine`；導出 `LAW_META` 與 `checkLawReview()`，主畫面新增 `#reviewBanner`（於 `2027-01-01` 之前保持隱藏，逾 `reviewDue` 顯示低調黃條且維持開放試算）。
+  - 舊版計算基線封存於 `tools/oracles/legacy-calc-baseline.cjs` 供三方對拍使用（未載入於瀏覽器或離線單檔）。
+- **Parity Matrix 摘要**：
+  - `preserved`：PTKP→TER A/B/C 對照、TER 125 級距、THR 10+1 月模擬、Pasal 17 年度結算、PKP 千位無條件捨去、純內聯 SVG 階梯圖、雙語 UI（`id`/`en`）、`#moreApps`／`#shareBtn` 雙導流、既有儲存鍵（`id-pph21-ter.language`、`id-pph21-ter.state.v1`）、`syncAmountRange`（`ID-PPH21-TER-P1-001`）、`copyWithSelection`、`data-region="ID"`、`#language` 收進「？」彈窗。
+  - `corrected`：月度 TER 預扣稅、Biaya Jabatan 5% 與 BPJS 退休金預估由舊版 `Math.floor` 修正為 **BigInt `HALF_UP` 四捨五入至整數 Rupiah**（依 `docs/LAW-SPEC.md` `round0`、DJP **PER-11/PJ/2025 Pasal 129(3)** `≥ 0,50` 進位規定，對齊 `id-thr-calc` `5,400,200 → 13,501` 與 `id-bpjs-net` `10,547,399 → JP 105,474`）。
+  - `improved`：補齊 `LAW_META` 與 `reviewDue` 黃條（`stability-lint` 2 warn → 0 warn）；桌機 `≥ 960px` 雙欄一屏排版（`1280×800` `scrollHeight: 800` 零捲動）；SVG 率標籤白描邊防重疊；`2025–2026` 文案對齊 `2024–2026` 法規適用區間；`#undoBtn` 手機熱區拉升至 `44px`。
+
+## 驗收結果（v003）
+- `node tools/prepare-preview.mjs`：PASS（`v003`，重建零 CDN `offline.html`）
+- `node --test tools/verify.mjs`：20/20 PASS（含 `PER-11/PJ/2025` `HALF_UP`、PKP 千位捨去、`reviewDue`、`R105` `[hidden]`、`ID-PPH21-TER-P1-001` `syncAmountRange`、`sw.js` 含 `calc-kit.js`/`calc-descriptor.js`、離線雙導流白名單）
+- `node tools/differential-check.mjs`：PASS（三方對拍 **1,500 組**；`exactAll3: 547`、`legacyFloorToHalfUpFixes: 953` 全數對應 `PER-11/PJ/2025` `HALF_UP`、`regressions: 0`、`bothWrong: 0`、`unresolved: 0`、7 組非法輸入撤回、6/6 突變攔截、儲存遷移與回退演練 PASS）
+- `node C:\projects\webApp\webapp-kit\tools\verify-calc-app.mjs id-pph21-ter --require-law-spec --smoke`：PASS（`oracleCount: 17`、`r230Checks: 8`、`stability-lint --strict`: **0 error(s), 0 warn(s)**、`stability-smoke`: **8/8 gates**）
+- 實機無頭 Chrome 雙端截圖自評（評審團 2.1）：**94 / 100（0 P0 / 0 P1）**
+  - 桌機 `1280×800`：`scrollHeight: 800`（一屏零捲動）、`overflowX: 0`、`headerHeight: 44px`、`#thrLegend` 關閉時 `display: none` / 開啟時 `flex`、`5,400,200 → Rp 13.501`、`100,000,000` 滑桿往返 `99,750,000 ↔ 100,000,000`、`console/page errors: 0`
+  - 手機 `390×844`：`overflowX: 0`、`headerHeight: 44px`、`tinyControls: []`、`file://offline.html` `overflowX: 0` 零報錯
 
 ## 本機預覽、測試與發布指令
 ```sh
-node tools/icons.mjs
 node tools/prepare-preview.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
-```
-共用庫品質閘門：
-```sh
-node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs id-pph21-ter --strict
-node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pph21-ter
+node tools/differential-check.mjs
+node C:\projects\webApp\webapp-kit\tools\verify-calc-app.mjs id-pph21-ter --require-law-spec --smoke
 ```
 
 ## GitHub 儲存庫、Pages 與公開目錄狀態
-- **目前狀態**：**已完成本機實作、全數驗收與乾淨本機 `git commit`（`main` 分支），待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。
-- **預期公開網址**：`https://peterkuo.github.io/id-pph21-ter/`（Public Repo `peterkuo/id-pph21-ter`，`main` `/` 根目錄部署）
-- **公開清單預設欄位**：`data-region="ID"`、標籤 `Beta`、18 語系名稱取自 `tools/directory-names.json`。
-- **Local 測試清單**：已透過 `catalog.mjs --add id-pph21-ter "ID PPh 21 TER Tax Calc"` 登記。
-
-## 已測項目與結果
-- `node tools/icons.mjs`：PASS（產出 180 / 192 / 512 px 階梯圖示）
-- `node tools/prepare-preview.mjs`：PASS（`v001`，同步產出零 CDN `offline.html`）
-- `node --test tools/verify.mjs`：19/19 PASS（含 PMK 168/2023 TER A/B/C 級距邊界、THR 跳級與 12 月 Pasal 17 結算單元測試、`(A)` 類 `id` + `en` 語系回退、18 語系 `directory-names.json`、離線雙導流白名單與 SW 一致性）
-- `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs id-pph21-ter --strict`：PASS（0 error(s), 0 warn(s)）
-- `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-pph21-ter`（於 `concurrency-gate` slot 保護下）：PASS（5/5 gates）
-- 無頭 Edge 深度互動與 Hit-Test（`1280×800` 與 `390×844`、`id`/`en` 切換、`PTKP K/3`、`THR 1× Gross`、`BPJS ~3%`、`Reset + Undo`、`?` 彈窗 `#moreApps`/`#feedback`、`file://offline.html`）：PASS（0 溢位、0 遮擋、手機按鈕全數 ≥ 44×44px、0 console/page errors）
-
-## 免責與法規常數依據
-- 主畫面結果區與「？」說明頁均明示「僅供本機試算參考，非正式法律／稅務／財務意見」。
-- 官方常數依據（2025–2026 年度）：PP No. 58/2023 與 PMK No. 168/2023（TER Category A / B / C 完整月稅級距表）、PMK No. 101/PMK.010/2016（PTKP TK/0 Rp 54M 至 K/3 Rp 72M）、UU No. 7/2021 HPP（Pasal 17 累進稅率 5%/15%/25%/30%/35%、Biaya Jabatan 5% 上限 Rp 6M/年、PKP 向下取整至千位 Rp）。
+- **GitHub 儲存庫**：https://github.com/peterkuo/id-pph21-ter（Public，分支 `main`）
+- **正式網址**：https://peterkuo.github.io/id-pph21-ter/
+- **歷史封存**：`history/v001.html`（`v002` 由 `tools/publish.mjs` 發布時自動封存）。
+- **目前法規視窗**：`2024-01-01` 至 `2026-12-31`（`reviewDue: 2027-01-01`，未擅自順延）。
 
 ## 已知限制與下一步
-- 僅計算全年任職 12 個月的一般固定員工（Pegawai Tetap）；年中入職／離職或非固定領薪／自由業情境請以完整薪資單與 1721-A1 為準。
-- 待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`；日後轉正（移除 `Beta`）前再補齊 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
-
-## GitHub 發布紀錄（GH 發布員）
-- **發布時間**：2026-12-27T02:03:19.031Z
-- **GitHub 儲存庫**：https://github.com/peterkuo/id-pph21-ter（Public，分支 `main`）
-- **Pages 來源**：`main` 根目錄（`/`）
-- **正式網址**：https://peterkuo.github.io/id-pph21-ter/
-- **發布版號**：v001
-- **公關佇列**：已透過 `publish-app.mjs id-pph21-ter --sync --queue` 投遞至 `webApps` 待合批收錄。
-
-## Wave 2 修繕紀錄（v002）
-- 補上全域 `[hidden] { display: none !important; }`（R105），修復 No THR 狀態下 `.leg-item` flex 覆蓋 `[hidden]` 導致 `#thrLegend` 誤顯。
-- 補上 `#toast:not(:popover-open):not(.show) { display: none; }`（R154），避免 popover 關閉時仍被 `inline-flex` 顯示。
-- 升版至 `v002`、重建 `offline.html`、封存 `history/v001.html`。
+- 僅計算全年任職 12 個月的一般固定員工（Pegawai Tetap）；年中入職／離職或 K/I 夫妻合併申報不在試算範圍。
+- 已透過 `audit.mjs submit` 回報 `regional-inventory.json` 狀態更新需求與跨案 `PER-11/PJ/2025` 月稅四捨五入一致化建議。
+- 後續若 2027 年印尼發布新版 PTKP／TER／BPJS JP 上限法規，請另行完成 R0 雙核並新增對應 `ruleSets` 區間。

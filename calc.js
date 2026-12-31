@@ -1,166 +1,59 @@
 'use strict';
 
-// Indonesia PPh 21 TER (PP 58/2023 & PMK 168/2023) + Pasal 17 UU HPP calculation engine.
-// All monetary values are integer Indonesian Rupiah (IDR / Rp).
+// Indonesia PPh 21 TER (PP 58/2023 & PMK 168/2023) + Pasal 17 UU HPP + PER-11/PJ/2025.
+// Single source of truth: CalculatorDescriptor compiled by calculator-kit (zero duplicated tax formulas).
 
-const PTKP_DATA = Object.freeze({
-  'TK/0': Object.freeze({ ptkp: 54000000, category: 'A' }),
-  'TK/1': Object.freeze({ ptkp: 58500000, category: 'A' }),
-  'K/0':  Object.freeze({ ptkp: 58500000, category: 'A' }),
-  'TK/2': Object.freeze({ ptkp: 63000000, category: 'B' }),
-  'TK/3': Object.freeze({ ptkp: 67500000, category: 'B' }),
-  'K/1':  Object.freeze({ ptkp: 63000000, category: 'B' }),
-  'K/2':  Object.freeze({ ptkp: 67500000, category: 'B' }),
-  'K/3':  Object.freeze({ ptkp: 72000000, category: 'C' })
+const _kit = typeof CalculatorKit !== 'undefined' ? CalculatorKit : require('./calc-kit.js');
+const _desc = typeof CalculatorDescriptor !== 'undefined' ? CalculatorDescriptor : require('./calc-descriptor.js');
+const _engine = _kit.createCalculatorEngine(_desc);
+const _params = _desc.params[_desc.ruleSets[0].paramsRef];
+
+const LAW_META = Object.freeze({
+  region: _desc.LAW_META.region,
+  jurisdiction: _desc.LAW_META.jurisdiction,
+  taxYear: _desc.LAW_META.taxYear,
+  effectiveFrom: _desc.LAW_META.effectiveFrom,
+  effectiveTo: _desc.LAW_META.effectiveTo,
+  reviewDue: _desc.LAW_META.reviewDue,
+  authority: _desc.LAW_META.authority,
+  officialUrl: _desc.LAW_META.officialUrl,
+  timeZone: _desc.LAW_META.timeZone
 });
 
-// [upperInclusive (or Infinity), ratePercent]
-// Official Lampiran PP 58/2023 monthly TER brackets.
+const PTKP_DATA = Object.freeze(
+  Object.fromEntries(
+    Object.entries(_params.ptkpMap).map(([status, entry]) => [
+      status,
+      Object.freeze({ ptkp: Number(entry.ptkp), category: entry.category })
+    ])
+  )
+);
+
+function _tiersToLegacyPairs(tiers) {
+  return Object.freeze(
+    tiers.map(t => Object.freeze([
+      t.upTo === null ? Infinity : Number(t.upTo),
+      Number(t.rateNum) / 100
+    ]))
+  );
+}
+
 const TER_TABLES = Object.freeze({
-  A: Object.freeze([
-    [5400000, 0],
-    [5650000, 0.25],
-    [5950000, 0.5],
-    [6300000, 0.75],
-    [6750000, 1],
-    [7500000, 1.25],
-    [8550000, 1.5],
-    [9650000, 1.75],
-    [10050000, 2],
-    [10350000, 2.25],
-    [10700000, 2.5],
-    [11050000, 3],
-    [11600000, 3.5],
-    [12500000, 4],
-    [13750000, 5],
-    [15100000, 6],
-    [16950000, 7],
-    [19750000, 8],
-    [24150000, 9],
-    [26450000, 10],
-    [28000000, 11],
-    [30050000, 12],
-    [32400000, 13],
-    [35400000, 14],
-    [39100000, 15],
-    [43850000, 16],
-    [47800000, 17],
-    [51400000, 18],
-    [56300000, 19],
-    [62200000, 20],
-    [68600000, 21],
-    [77500000, 22],
-    [89000000, 23],
-    [103000000, 24],
-    [125000000, 25],
-    [157000000, 26],
-    [206000000, 27],
-    [337000000, 28],
-    [454000000, 29],
-    [550000000, 30],
-    [695000000, 31],
-    [910000000, 32],
-    [1400000000, 33],
-    [Infinity, 34]
-  ]),
-  B: Object.freeze([
-    [6200000, 0],
-    [6500000, 0.25],
-    [6850000, 0.5],
-    [7300000, 0.75],
-    [9200000, 1],
-    [10750000, 1.5],
-    [11250000, 2],
-    [11600000, 2.5],
-    [12600000, 3],
-    [13600000, 4],
-    [14950000, 5],
-    [16400000, 6],
-    [18450000, 7],
-    [21850000, 8],
-    [26000000, 9],
-    [27700000, 10],
-    [29350000, 11],
-    [31450000, 12],
-    [33950000, 13],
-    [37100000, 14],
-    [41100000, 15],
-    [45800000, 16],
-    [49500000, 17],
-    [53800000, 18],
-    [58500000, 19],
-    [64000000, 20],
-    [71000000, 21],
-    [80000000, 22],
-    [93000000, 23],
-    [109000000, 24],
-    [129000000, 25],
-    [163000000, 26],
-    [211000000, 27],
-    [374000000, 28],
-    [459000000, 29],
-    [555000000, 30],
-    [704000000, 31],
-    [957000000, 32],
-    [1405000000, 33],
-    [Infinity, 34]
-  ]),
-  C: Object.freeze([
-    [6600000, 0],
-    [6950000, 0.25],
-    [7350000, 0.5],
-    [7800000, 0.75],
-    [8850000, 1],
-    [9800000, 1.25],
-    [10950000, 1.5],
-    [11200000, 1.75],
-    [12050000, 2],
-    [12950000, 3],
-    [14150000, 4],
-    [15550000, 5],
-    [17050000, 6],
-    [19500000, 7],
-    [22700000, 8],
-    [26600000, 9],
-    [28100000, 10],
-    [30100000, 11],
-    [32600000, 12],
-    [35400000, 13],
-    [38900000, 14],
-    [43000000, 15],
-    [47400000, 16],
-    [51200000, 17],
-    [55800000, 18],
-    [60400000, 19],
-    [66700000, 20],
-    [74500000, 21],
-    [83200000, 22],
-    [95600000, 23],
-    [110000000, 24],
-    [134000000, 25],
-    [169000000, 26],
-    [221000000, 27],
-    [390000000, 28],
-    [463000000, 29],
-    [561000000, 30],
-    [709000000, 31],
-    [965000000, 32],
-    [1419000000, 33],
-    [Infinity, 34]
-  ])
+  A: _tiersToLegacyPairs(_params.terTiersA),
+  B: _tiersToLegacyPairs(_params.terTiersB),
+  C: _tiersToLegacyPairs(_params.terTiersC)
 });
 
-// Article 17(1)(a) UU PPh as amended by UU 7/2021 (HPP): [upperInclusive, ratePercent]
-const PASAL_17_BRACKETS = Object.freeze([
-  [60000000, 5],
-  [250000000, 15],
-  [500000000, 25],
-  [5000000000, 30],
-  [Infinity, 35]
-]);
+const PASAL_17_BRACKETS = Object.freeze(
+  _params.pasal17Tiers.map(t => Object.freeze([
+    t.upTo === null ? Infinity : Number(t.upTo),
+    Number(t.rateNum)
+  ]))
+);
 
-const BIAYA_JABATAN_MAX_ANNUAL = 6000000;
-const DEFAULT_PENSION_CAP_BASE = 10547400; // Standard BPJS TK JP wage cap reference (2025-2026)
+const MAX_GROSS_IDR = Number(_params.maxGrossIdr);
+const MAX_THR_IDR = Number(_params.maxThrIdr);
+const MAX_PENSION_IDR = Number(_params.maxPensionIdr);
 
 function clampInt(val, min, max, fallback) {
   const n = Number(val);
@@ -184,10 +77,17 @@ function normalizeStatus(status) {
 
 function normalizeConfig(input = {}) {
   const ptkpStatus = normalizeStatus(input.ptkpStatus);
-  const monthlyGross = clampInt(input.monthlyGross, 0, 5000000000, 10000000);
-  const thrBonus = clampInt(input.thrBonus, 0, 5000000000, 0);
-  const pensionMonthly = clampInt(input.pensionMonthly, 0, 100000000, 0);
+  const monthlyGross = clampInt(input.monthlyGross, 0, MAX_GROSS_IDR, 10000000);
+  const thrBonus = clampInt(input.thrBonus, 0, MAX_THR_IDR, 0);
+  const pensionMonthly = clampInt(input.pensionMonthly, 0, MAX_PENSION_IDR, 0);
   return { ptkpStatus, monthlyGross, thrBonus, pensionMonthly };
+}
+
+function checkLawReview(now = new Date()) {
+  if (LAW_META && LAW_META.reviewDue && typeof _kit.checkLawReviewDue === 'function') {
+    return _kit.checkLawReviewDue(LAW_META, now);
+  }
+  return { due: false, localDate: null };
 }
 
 function lookupTerBracket(grossMonthly, category) {
@@ -222,73 +122,113 @@ function lookupTerBracket(grossMonthly, category) {
   };
 }
 
+function _evaluateKit(config) {
+  const res = _engine.evaluate({
+    ptkpStatus: config.ptkpStatus,
+    grossMonthlyIdr: String(config.monthlyGross),
+    thrBonusIdr: String(config.thrBonus),
+    pensionMonthlyIdr: String(config.pensionMonthly)
+  });
+  if (!res.actionsAllowed || !res.snapshot) {
+    throw new Error('calculator-kit evaluation rejected input: ' + (res.reason || res.status));
+  }
+  return res;
+}
+
 function computeMonthlyTer(grossMonthly, ptkpStatus = 'TK/0') {
-  const gross = Math.max(0, Math.floor(Number(grossMonthly) || 0));
+  const gross = clampInt(grossMonthly, 0, MAX_GROSS_IDR, 0);
   const canonical = normalizeStatus(ptkpStatus);
-  const { category, ptkp } = PTKP_DATA[canonical];
+  const res = _evaluateKit({
+    ptkpStatus: canonical,
+    monthlyGross: gross,
+    thrBonus: 0,
+    pensionMonthly: 0
+  });
+  const out = res.snapshot.outputs;
+  const category = out.category;
+  const ratePercent = Number(out.regularTerBps) / 100;
+  const tax = _kit.toSafeIntegerOrThrow(out.pph21MonthlyIdr);
+  const netMonthly = _kit.toSafeIntegerOrThrow(out.regularNetMonthlyIdr);
   const bracket = lookupTerBracket(gross, category);
-  // Basis points (ratePercent * 100) avoids floating-point drift on Rupiah amounts.
-  const bps = Math.round(bracket.ratePercent * 100);
-  const tax = Math.floor((gross * bps) / 10000);
   return {
     grossMonthly: gross,
     ptkpStatus: canonical,
-    ptkpAnnual: ptkp,
+    ptkpAnnual: _kit.toSafeIntegerOrThrow(out.ptkpAnnualIdr),
     category,
-    ratePercent: bracket.ratePercent,
+    ratePercent,
     tax,
-    netMonthly: Math.max(0, gross - tax),
+    netMonthly,
     bracket
   };
 }
 
 function computePasal17Tax(taxableIncomePkp) {
-  let remaining = Math.max(0, Math.floor(Number(taxableIncomePkp) || 0));
-  let lower = 0;
-  let total = 0;
-  for (const [upper, rate] of PASAL_17_BRACKETS) {
-    if (remaining <= 0) break;
-    const width = Number.isFinite(upper) ? Math.min(remaining, upper - lower) : remaining;
-    total += Math.floor((width * rate) / 100);
+  let remaining = BigInt(Math.max(0, Math.floor(Number(taxableIncomePkp) || 0)));
+  let lower = 0n;
+  let totalNum = 0n;
+  for (const tier of _params.pasal17Tiers) {
+    if (remaining <= 0n) break;
+    const upper = tier.upTo === null ? null : BigInt(tier.upTo);
+    const rate = BigInt(tier.rateNum);
+    const width = upper !== null ? (remaining < upper - lower ? remaining : upper - lower) : remaining;
+    totalNum += width * rate;
     remaining -= width;
-    if (Number.isFinite(upper)) lower = upper;
+    if (upper !== null) lower = upper;
   }
-  return total;
+  return _kit.toSafeIntegerOrThrow(_kit.divRoundBigInt(totalNum, 100n, 'HALF_UP'));
 }
 
 function estimateStandardBpjsPension(monthlyGross) {
-  const gross = Math.max(0, Math.floor(Number(monthlyGross) || 0));
-  // Employee JHT (2% of gross) + JP (1% capped at BPJS JP wage cap)
-  const jht = Math.floor((gross * 2) / 100);
-  const jp = Math.floor((Math.min(gross, DEFAULT_PENSION_CAP_BASE) * 1) / 100);
-  return jht + jp;
+  const gross = clampInt(monthlyGross, 0, MAX_GROSS_IDR, 0);
+  const res = _evaluateKit({
+    ptkpStatus: 'TK/0',
+    monthlyGross: gross,
+    thrBonus: 0,
+    pensionMonthly: 0
+  });
+  return _kit.toSafeIntegerOrThrow(res.snapshot.outputs.bpjsPensionEstIdr);
 }
 
 function computeAnnualReconciliation(input = {}) {
   const config = normalizeConfig(input);
-  const { ptkpStatus, monthlyGross, thrBonus, pensionMonthly } = config;
-  const { category, ptkp } = PTKP_DATA[ptkpStatus];
+  const { ptkpStatus, monthlyGross, thrBonus } = config;
+  const res = _evaluateKit(config);
+  const out = res.snapshot.outputs;
+  const category = out.category;
+  const ptkp = _kit.toSafeIntegerOrThrow(out.ptkpAnnualIdr);
 
-  const regularMonth = computeMonthlyTer(monthlyGross, ptkpStatus);
-  const hasThr = thrBonus > 0;
-  const thrMonthGross = monthlyGross + thrBonus;
-  const thrMonth = hasThr ? computeMonthlyTer(thrMonthGross, ptkpStatus) : regularMonth;
+  const regularTax = _kit.toSafeIntegerOrThrow(out.pph21MonthlyIdr);
+  const regularRate = Number(out.regularTerBps) / 100;
+  const regularMonth = {
+    grossMonthly: monthlyGross,
+    ptkpStatus,
+    ptkpAnnual: ptkp,
+    category,
+    ratePercent: regularRate,
+    tax: regularTax,
+    netMonthly: _kit.toSafeIntegerOrThrow(out.regularNetMonthlyIdr),
+    bracket: lookupTerBracket(monthlyGross, category)
+  };
 
-  // Jan-Nov (11 months): 10 regular months + 1 THR month (if THR > 0), or 11 regular months.
-  const janNovWithheld = hasThr
-    ? regularMonth.tax * 10 + thrMonth.tax
-    : regularMonth.tax * 11;
+  const hasThr = Boolean(out.hasThr);
+  const thrMonthGross = _kit.toSafeIntegerOrThrow(out.thrMonthGrossIdr);
+  const thrTax = _kit.toSafeIntegerOrThrow(out.thrMonthTaxIdr);
+  const thrMonth = hasThr
+    ? {
+        grossMonthly: thrMonthGross,
+        ptkpStatus,
+        ptkpAnnual: ptkp,
+        category,
+        ratePercent: Number(out.thrTerBps) / 100,
+        tax: thrTax,
+        netMonthly: Math.max(0, thrMonthGross - thrTax),
+        bracket: lookupTerBracket(thrMonthGross, category)
+      }
+    : regularMonth;
 
-  const annualGross = monthlyGross * 12 + thrBonus;
-  const biayaJabatan = Math.min(Math.floor((annualGross * 5) / 100), BIAYA_JABATAN_MAX_ANNUAL);
-  const annualPension = pensionMonthly * 12;
-  const annualNet = Math.max(0, annualGross - biayaJabatan - annualPension);
-
-  // PKP must be rounded down to the nearest Rp 1,000 per Article 17(4) UU PPh.
-  const pkpRaw = Math.max(0, annualNet - ptkp);
-  const pkp = Math.floor(pkpRaw / 1000) * 1000;
-  const annualTaxPasal17 = computePasal17Tax(pkp);
-  const decemberTax = annualTaxPasal17 - janNovWithheld;
+  const annualGross = _kit.toSafeIntegerOrThrow(out.annualGrossIdr);
+  const annualTaxPasal17 = _kit.toSafeIntegerOrThrow(out.annualTaxPasal17Idr);
+  const decemberTax = _kit.toSafeIntegerOrThrow(out.decemberTaxIdr);
   const effectiveAnnualRate = annualGross > 0 ? (annualTaxPasal17 / annualGross) * 100 : 0;
 
   return {
@@ -298,17 +238,20 @@ function computeAnnualReconciliation(input = {}) {
     regularMonth,
     thrMonth,
     hasThr,
-    janNovWithheld,
+    janNovWithheld: _kit.toSafeIntegerOrThrow(out.janNovWithheldIdr),
     annualGross,
-    biayaJabatan,
-    annualPension,
-    annualNet,
-    pkp,
+    biayaJabatan: _kit.toSafeIntegerOrThrow(out.biayaJabatanIdr),
+    annualPension: _kit.toSafeIntegerOrThrow(out.annualPensionIdr),
+    annualNet: _kit.toSafeIntegerOrThrow(out.annualNetIdr),
+    pkp: _kit.toSafeIntegerOrThrow(out.pkpIdr),
     annualTaxPasal17,
     decemberTax,
-    overWithheld: decemberTax < 0,
+    overWithheld: Boolean(out.overWithheld),
     decemberAbs: Math.abs(decemberTax),
-    effectiveAnnualRate
+    effectiveAnnualRate,
+    ruleSetId: res.ruleSetId,
+    engineVersion: _kit.ENGINE_VERSION,
+    reviewNotice: res.reviewNotice
   };
 }
 
@@ -328,11 +271,13 @@ function getTerChartSegments(category, maxGross) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META,
     PTKP_DATA,
     TER_TABLES,
     PASAL_17_BRACKETS,
     normalizeStatus,
     normalizeConfig,
+    checkLawReview,
     lookupTerBracket,
     computeMonthlyTer,
     computePasal17Tax,

@@ -106,6 +106,50 @@ test('PMK 168/2023 TER tables, boundary thresholds, and December Pasal 17 reconc
   });
   assert.equal(overCase.overWithheld, true);
   assert.ok(overCase.decemberTax < 0);
+
+  // PER-11/PJ/2025 Art. 129(3) HALF_UP full-rupiah rounding & UU PPh Art. 17(4) PKP floor to Rp 1,000
+  assert.equal(calc.LAW_META.region, 'ID');
+  assert.equal(calc.LAW_META.reviewDue, '2027-01-01');
+  assert.equal(calc.computeMonthlyTer(5400200, 'TK/0').tax, 13501);
+  assert.equal(calc.computeMonthlyTer(10547399, 'TK/0').tax, 263685);
+  assert.equal(calc.estimateStandardBpjsPension(10547399), 316422);
+  const pkpFloorCase = calc.computeAnnualReconciliation({
+    ptkpStatus: 'TK/0',
+    monthlyGross: 10547399,
+    thrBonus: 0,
+    pensionMonthly: 316422
+  });
+  assert.equal(pkpFloorCase.pkp, 62771000);
+  assert.equal(pkpFloorCase.annualTaxPasal17, 3415650);
+  const bjHalfUp = calc.computeAnnualReconciliation({
+    ptkpStatus: 'TK/0',
+    monthlyGross: 1000000,
+    thrBonus: 10,
+    pensionMonthly: 0
+  });
+  assert.equal(bjHalfUp.biayaJabatan, 600001);
+
+  // Review-due banner triggers only AFTER reviewDue (keeps open on/before 2027-01-01)
+  assert.equal(calc.checkLawReview(new Date('2027-01-01T00:00:00+07:00')).due, false);
+  assert.equal(calc.checkLawReview(new Date('2027-01-02T00:00:00+07:00')).due, true);
+});
+
+test('R105 [hidden] rule and ID-PPH21-TER-P1-001 slider anchor preservation', () => {
+  const css = read('style.css');
+  assert.match(css, /\[hidden\]\s*\{\s*display:\s*none\s*!important;\s*\}/);
+  assert.match(css, /#toast:not\(:popover-open\):not\(\.show\)\s*\{\s*display:\s*none;\s*\}/);
+  const appSrc = read('app.js');
+  const fnMatch = appSrc.match(/function syncAmountRange[\s\S]*?\n\}/);
+  assert.ok(fnMatch, 'syncAmountRange helper must exist in app.js');
+  const syncAmountRange = runInNewContext(`(${fnMatch[0]})`);
+  const range = { min: '3000000', max: '60000000', step: '250000', value: '10000000' };
+  syncAmountRange(range, 100000000, 3000000, 60000000, 250000);
+  assert.equal(Number(range.value), 100000000);
+  assert.equal(Number(range.step), 250000);
+  const leftOne = Number(range.value) - Number(range.step);
+  assert.equal(leftOne, 99750000);
+  syncAmountRange(range, leftOne, 3000000, 60000000, 250000);
+  assert.equal(Number(range.value) + Number(range.step), 100000000);
 });
 
 test('one portable file with same version, full license, and exact dual-referral whitelist', () => {

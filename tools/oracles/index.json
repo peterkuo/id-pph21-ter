@@ -1,0 +1,760 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "id-pph21-ter",
+  "cases": [
+    {
+      "id": "ID-PPH21-LAW-SPEC-01-CAT-A-5M4-EXACT",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "PMK-168-2023",
+        "LAW-SPEC-Case-1"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "5400000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "ptkpAnnualIdr": "54000000",
+        "regularTerBps": "0",
+        "pph21MonthlyIdr": "0",
+        "regularNetMonthlyIdr": "5400000"
+      },
+      "derivation": [
+        "TK/0 maps to TER Category A (PTKP Rp 54,000,000/yr).",
+        "Upper-inclusive bracket 0..5,400,000 has TER rate 0.00% (0 bps).",
+        "5,400,000 * 0% = Rp 0."
+      ]
+    },
+    {
+      "id": "ID-PPH21-LAW-SPEC-02-CAT-A-5M5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "LAW-SPEC-Case-2"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "5500000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "regularTerBps": "25",
+        "pph21MonthlyIdr": "13750",
+        "regularNetMonthlyIdr": "5486250"
+      },
+      "derivation": [
+        "Cat A bracket 5,400,001..5,650,000 => 0.25% (25 bps).",
+        "5,500,000 * 0.0025 = 13,750 exact."
+      ]
+    },
+    {
+      "id": "ID-PPH21-LAW-SPEC-03-CAT-A-5M8",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "LAW-SPEC-Case-3"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "5800000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "regularTerBps": "50",
+        "pph21MonthlyIdr": "29000"
+      },
+      "derivation": [
+        "Cat A bracket 5,650,001..5,950,000 => 0.50% (50 bps).",
+        "5,800,000 * 0.005 = 29,000 exact."
+      ]
+    },
+    {
+      "id": "ID-PPH21-LAW-SPEC-04-CAT-A-6M0",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "LAW-SPEC-Case-4"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "6000000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "regularTerBps": "75",
+        "pph21MonthlyIdr": "45000"
+      },
+      "derivation": [
+        "Cat A bracket 5,950,001..6,300,000 => 0.75% (75 bps).",
+        "6,000,000 * 0.0075 = 45,000 exact."
+      ]
+    },
+    {
+      "id": "ID-PPH21-LAW-SPEC-05-CAT-A-6M5",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "LAW-SPEC-Case-5"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "6500000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "regularTerBps": "100",
+        "pph21MonthlyIdr": "65000"
+      },
+      "derivation": [
+        "Cat A bracket 6,300,001..6,750,000 => 1.00% (100 bps).",
+        "6,500,000 * 0.01 = 65,000 exact."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-A-HALF-UP-5400200",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "PER-11-PJ-2025-Pasal-129"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "5400200",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "A",
+        "regularTerBps": "25",
+        "pph21MonthlyIdr": "13501",
+        "janNovWithheldIdr": "148511"
+      },
+      "derivation": [
+        "Cat A bracket 5,400,001..5,650,000 => 0.25% (25 bps).",
+        "5,400,200 * 0.0025 = 13,500.50 Rp exact.",
+        "PER-11/PJ/2025 Pasal 129(3) rounds >= 0.50 up to Rp 13,501 (fixes legacy Math.floor 13,500; aligns with id-thr-calc).",
+        "11 months * 13,501 = 148,511."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-A-STEADY-10M-RECON",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "UU-7-2021-HPP-Pasal-17"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "10000000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "regularTerBps": "200",
+        "pph21MonthlyIdr": "200000",
+        "janNovWithheldIdr": "2200000",
+        "annualGrossIdr": "120000000",
+        "biayaJabatanIdr": "6000000",
+        "pkpIdr": "60000000",
+        "annualTaxPasal17Idr": "3000000",
+        "decemberTaxIdr": "800000",
+        "overWithheld": false
+      },
+      "derivation": [
+        "10M Cat A (9.65M..10.05M) => 2.00% = 200,000/mo; 11 mos = 2,200,000.",
+        "Annual gross 120M; Biaya Jabatan min(5%*120M, 6M) = 6M; Net = 114M; PTKP TK/0 = 54M; PKP = 60M.",
+        "Pasal 17: 60M * 5% = 3,000,000; Dec due = 3,000,000 - 2,200,000 = 800,000."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-A-THR-10M-PLUS-10M",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "UU-7-2021-HPP-Pasal-17"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "10000000",
+        "thrBonusIdr": "10000000",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "regularTerBps": "200",
+        "thrMonthGrossIdr": "20000000",
+        "thrTerBps": "900",
+        "thrMonthTaxIdr": "1800000",
+        "janNovWithheldIdr": "3800000",
+        "annualGrossIdr": "130000000",
+        "pkpIdr": "70000000",
+        "annualTaxPasal17Idr": "4500000",
+        "decemberTaxIdr": "700000",
+        "overWithheld": false
+      },
+      "derivation": [
+        "Regular 10 mos: 10 * 200,000 = 2,000,000.",
+        "THR month gross = 20,000,000 (Cat A 19.75M..24.15M => 9.00%) => 1,800,000.",
+        "Jan-Nov = 3,800,000; Annual gross = 130M; Net = 124M; PKP = 70M.",
+        "Pasal 17 = 60M*5% + 10M*15% = 3,000,000 + 1,500,000 = 4,500,000; Dec = 700,000."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-A-OVER-WITHHELD-THR-50M",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "UU-7-2021-HPP-Pasal-17"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "10000000",
+        "thrBonusIdr": "50000000",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "thrMonthGrossIdr": "60000000",
+        "thrTerBps": "2000",
+        "thrMonthTaxIdr": "12000000",
+        "janNovWithheldIdr": "14000000",
+        "annualGrossIdr": "170000000",
+        "pkpIdr": "110000000",
+        "annualTaxPasal17Idr": "10500000",
+        "decemberTaxIdr": "-3500000",
+        "overWithheld": true
+      },
+      "derivation": [
+        "THR month gross = 60,000,000 (Cat A 56.3M..62.2M => 20.00%) => 12,000,000.",
+        "Jan-Nov = 10 * 200,000 + 12,000,000 = 14,000,000.",
+        "Annual gross = 170M; Biaya Jabatan = 6M; Net = 164M; PKP = 110M.",
+        "Pasal 17 = 60M*5% + 50M*15% = 10,500,000; Dec = 10,500,000 - 14,000,000 = -3,500,000 (over-withheld)."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-B-K1-6M2-EXACT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-B",
+        "PMK-101-2016"
+      ],
+      "input": {
+        "ptkpStatus": "K/1",
+        "grossMonthlyIdr": "6200000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "B",
+        "ptkpAnnualIdr": "63000000",
+        "regularTerBps": "0",
+        "pph21MonthlyIdr": "0"
+      },
+      "derivation": [
+        "K/1 maps to Category B (PTKP Rp 63,000,000/yr).",
+        "Upper-inclusive zero threshold for Cat B is Rp 6,200,000."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-B-K1-6M8",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-B"
+      ],
+      "input": {
+        "ptkpStatus": "K/1",
+        "grossMonthlyIdr": "6800000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "B",
+        "regularTerBps": "50",
+        "pph21MonthlyIdr": "34000"
+      },
+      "derivation": [
+        "Cat B bracket 6,500,001..6,850,000 => 0.50% (50 bps).",
+        "6,800,000 * 0.005 = 34,000 exact."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-C-K3-6M6-EXACT",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-C",
+        "PMK-101-2016"
+      ],
+      "input": {
+        "ptkpStatus": "K/3",
+        "grossMonthlyIdr": "6600000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "C",
+        "ptkpAnnualIdr": "72000000",
+        "regularTerBps": "0",
+        "pph21MonthlyIdr": "0"
+      },
+      "derivation": [
+        "K/3 maps to Category C (PTKP Rp 72,000,000/yr).",
+        "Upper-inclusive zero threshold for Cat C is Rp 6,600,000."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-C-K3-TOP-BRACKET-1419M001",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-C",
+        "PER-11-PJ-2025-Pasal-129"
+      ],
+      "input": {
+        "ptkpStatus": "K/3",
+        "grossMonthlyIdr": "1419000001",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "category": "C",
+        "regularTerBps": "3400",
+        "pph21MonthlyIdr": "482460000"
+      },
+      "derivation": [
+        "Cat C above Rp 1,419,000,000 => 34% (3400 bps).",
+        "1,419,000,001 * 0.34 = 482,460,000.34 -> HALF_UP = 482,460,000."
+      ]
+    },
+    {
+      "id": "ID-PPH21-PKP-FLOOR-1000-AND-PENSION",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "UU-PPh-Pasal-17-4",
+        "PER-11-PJ-2025-Pasal-129",
+        "BPJS-TK-PU"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "10547399",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "316422"
+      },
+      "expected": {
+        "regularTerBps": "250",
+        "pph21MonthlyIdr": "263685",
+        "bpjsPensionEstIdr": "316422",
+        "annualGrossIdr": "126568788",
+        "biayaJabatanIdr": "6000000",
+        "annualPensionIdr": "3797064",
+        "annualNetIdr": "116771724",
+        "pkpIdr": "62771000",
+        "annualTaxPasal17Idr": "3415650",
+        "janNovWithheldIdr": "2900535",
+        "decemberTaxIdr": "515115"
+      },
+      "derivation": [
+        "BPJS JHT 2%: roundHalfUp(10,547,399 * 0.02) = 210,948; JP 1% capped at 10,547,400: roundHalfUp(105,473.99) = 105,474 (matches id-bpjs-net); total = 316,422.",
+        "Cat A bracket 10,350,001..10,700,000 => 2.50%; roundHalfUp(10,547,399 * 0.025) = roundHalfUp(263,684.975) = 263,685 (fixes legacy floor 263,684).",
+        "Annual net = 126,568,788 - 6,000,000 - 3,797,064 = 116,771,724; PKP raw = 62,771,724 -> Art. 17(4) FLOOR to 1,000 = 62,771,000.",
+        "Pasal 17 = 60M*5% + 2,771,000*15% = 3,415,650; Jan-Nov = 11*263,685 = 2,900,535; Dec = 515,115."
+      ]
+    },
+    {
+      "id": "ID-PPH21-CAT-A-TOP-PASAL17-5B-PLUS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A",
+        "UU-7-2021-HPP-Pasal-17"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "500000000",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "regularTerBps": "3000",
+        "pph21MonthlyIdr": "150000000",
+        "annualGrossIdr": "6000000000",
+        "pkpIdr": "5940000000",
+        "annualTaxPasal17Idr": "1773000000",
+        "janNovWithheldIdr": "1650000000",
+        "decemberTaxIdr": "123000000"
+      },
+      "derivation": [
+        "500M Cat A (454M..550M) => 30% = 150M/mo; 11 mos = 1,650M.",
+        "Annual net = 6,000M - 6M = 5,994M; PKP = 5,940M.",
+        "Pasal 17 = 60M*5% (3M) + 190M*15% (28.5M) + 250M*25% (62.5M) + 4,500M*30% (1,350M) + 940M*35% (329M) = 1,773M; Dec = 123M."
+      ]
+    },
+    {
+      "id": "ID-PPH21-BIAYA-JABATAN-HALF-UP-CHECK",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PMK-168-2023",
+        "PER-11-PJ-2025-Pasal-129"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "1000000",
+        "thrBonusIdr": "10",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "annualGrossIdr": "12000010",
+        "biayaJabatanIdr": "600001",
+        "annualNetIdr": "11400009",
+        "pkpIdr": "0",
+        "annualTaxPasal17Idr": "0",
+        "pph21MonthlyIdr": "0",
+        "decemberTaxIdr": "0"
+      },
+      "derivation": [
+        "Annual gross = 12,000,010; 5% = 600,000.50 Rp -> HALF_UP = 600,001 (fixes legacy Math.floor 600,000).",
+        "Net = 11,400,009 < PTKP 54M -> PKP = 0, annual tax = 0."
+      ]
+    },
+    {
+      "id": "ID-PPH21-ZERO-GROSS-ZERO-TAX",
+      "kind": "edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-pph21-2024-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "PP-58-2023-Lampiran-A"
+      ],
+      "input": {
+        "ptkpStatus": "TK/0",
+        "grossMonthlyIdr": "0",
+        "thrBonusIdr": "0",
+        "pensionMonthlyIdr": "0"
+      },
+      "expected": {
+        "pph21MonthlyIdr": "0",
+        "janNovWithheldIdr": "0",
+        "annualGrossIdr": "0",
+        "biayaJabatanIdr": "0",
+        "pkpIdr": "0",
+        "annualTaxPasal17Idr": "0",
+        "decemberTaxIdr": "0",
+        "bpjsPensionEstIdr": "0",
+        "overWithheld": false
+      },
+      "derivation": [
+        "Zero gross employment income yields zero TER, zero Biaya Jabatan, zero PKP, zero tax, and zero BPJS."
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "ID-PPH21-AMOUNT-001: Whole non-negative IDR up to 5,000,000,000 with Indonesian dot grouping and comma/dot decimal rejection",
+      "digits": 0,
+      "decimal": ",",
+      "group": ".",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "5000000000",
+      "grouped": [
+        "10.000.000",
+        10000000
+      ],
+      "extra": [
+        [
+          "5.400.200",
+          5400200
+        ],
+        [
+          "10000000,50",
+          null
+        ],
+        [
+          "10000000.50",
+          null
+        ],
+        [
+          "10,000",
+          null
+        ],
+        [
+          "10.00",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "5000000000",
+          5000000000
+        ],
+        [
+          "5000000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "grossField": {
+        "basis": "ID-PPH21-FIELD-GROSS-001: Invalid or out-of-range grossMonthlyIdr retracts pph21MonthlyIdr cleanly",
+        "field": "grossMonthlyIdr",
+        "outputId": "pph21MonthlyIdr",
+        "valid": [
+          "10000000",
+          200000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "10000000,5",
+            null
+          ],
+          [
+            "5000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "5.400.200",
+            13501
+          ]
+        ]
+      },
+      "thrField": {
+        "basis": "ID-PPH21-FIELD-THR-001: Invalid THR retracts decemberTaxIdr cleanly",
+        "field": "thrBonusIdr",
+        "outputId": "decemberTaxIdr",
+        "valid": [
+          "10000000",
+          700000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-500000",
+            null
+          ],
+          [
+            "5000000001",
+            null
+          ],
+          [
+            "0",
+            800000
+          ],
+          [
+            "50.000.000",
+            -3500000
+          ]
+        ]
+      },
+      "pensionField": {
+        "basis": "ID-PPH21-FIELD-PENSION-001: Invalid monthly pension retracts pkpIdr cleanly",
+        "field": "pensionMonthlyIdr",
+        "outputId": "pkpIdr",
+        "valid": [
+          "0",
+          60000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100000001",
+            null
+          ],
+          [
+            "300000",
+            56400000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "catAZeroToQuarterBoundary": {
+        "basis": "ID-PPH21-CAT-A-0-TO-025-PER11: PP 58/2023 Cat A 5,400,000 (0%) vs 5,400,001 (0.25% -> 13,500) vs 5,400,200 (0.25% half-up -> 13,501)",
+        "field": "grossMonthlyIdr",
+        "outputId": "pph21MonthlyIdr",
+        "before": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "5400000"
+          },
+          0
+        ],
+        "at": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "5400001"
+          },
+          13500
+        ],
+        "after": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "5400200"
+          },
+          13501
+        ]
+      },
+      "catBZeroToQuarterBoundary": {
+        "basis": "ID-PPH21-CAT-B-0-TO-025: PP 58/2023 Cat B 6,200,000 (0%) vs 6,200,001 (0.25% -> 15,500) vs 6,500,001 (0.50% -> 32,500)",
+        "field": "grossMonthlyIdr",
+        "outputId": "pph21MonthlyIdr",
+        "before": [
+          {
+            "ptkpStatus": "K/1",
+            "grossMonthlyIdr": "6200000"
+          },
+          0
+        ],
+        "at": [
+          {
+            "ptkpStatus": "K/1",
+            "grossMonthlyIdr": "6200001"
+          },
+          15500
+        ],
+        "after": [
+          {
+            "ptkpStatus": "K/1",
+            "grossMonthlyIdr": "6500001"
+          },
+          32500
+        ]
+      },
+      "catCZeroAndTopBoundary": {
+        "basis": "ID-PPH21-CAT-C-TOP: PP 58/2023 Cat C 6,600,000 (0%) vs 6,600,001 (0.25% -> 16,500) vs 1,419,000,001 (34% -> 482,460,000)",
+        "field": "grossMonthlyIdr",
+        "outputId": "pph21MonthlyIdr",
+        "before": [
+          {
+            "ptkpStatus": "K/3",
+            "grossMonthlyIdr": "6600000"
+          },
+          0
+        ],
+        "at": [
+          {
+            "ptkpStatus": "K/3",
+            "grossMonthlyIdr": "6600001"
+          },
+          16500
+        ],
+        "after": [
+          {
+            "ptkpStatus": "K/3",
+            "grossMonthlyIdr": "1419000001"
+          },
+          482460000
+        ]
+      },
+      "pkpThousandFloorBoundary": {
+        "basis": "ID-PPH21-PKP-FLOOR-1000: UU PPh Art. 17(4) PKP always floors down to nearest Rp 1,000",
+        "field": "grossMonthlyIdr",
+        "outputId": "pkpIdr",
+        "before": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "10547421",
+            "pensionMonthlyIdr": "316422"
+          },
+          62771000
+        ],
+        "at": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "10547422",
+            "pensionMonthlyIdr": "316422"
+          },
+          62772000
+        ],
+        "after": [
+          {
+            "ptkpStatus": "TK/0",
+            "grossMonthlyIdr": "10547423",
+            "pensionMonthlyIdr": "316422"
+          },
+          62772000
+        ]
+      }
+    }
+  }
+}

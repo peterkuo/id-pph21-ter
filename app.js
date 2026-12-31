@@ -229,11 +229,12 @@ function renderChart(res) {
     cx: rx, cy: ry, r: 5.5,
     fill: '#2f5746', stroke: '#fffef9', 'stroke-width': 2
   }));
-  const regLabelAnchor = rx > W - 95 ? 'end' : 'start';
+  const regLabelAnchor = rx < pad.left + 60 ? 'start' : 'end';
   const regLabelDx = regLabelAnchor === 'end' ? -8 : 8;
   nodes.push(svgEl('text', {
-    x: rx + regLabelDx, y: Math.max(pad.top + 12, ry - 8),
-    'text-anchor': regLabelAnchor, fill: '#252f28', 'font-size': 11, 'font-weight': 700
+    x: rx + regLabelDx, y: Math.max(pad.top + 12, ry - 9),
+    'text-anchor': regLabelAnchor, fill: '#252f28', 'font-size': 11, 'font-weight': 700,
+    stroke: '#f5f3ec', 'stroke-width': 3.5, 'paint-order': 'stroke'
   }, res.regularMonth.ratePercent + '%'));
 
   // THR month marker (when THR > 0)
@@ -251,8 +252,9 @@ function renderChart(res) {
     const thrAnchor = tx > W - 95 ? 'end' : 'start';
     const thrDx = thrAnchor === 'end' ? -8 : 8;
     nodes.push(svgEl('text', {
-      x: tx + thrDx, y: Math.max(pad.top + 12, ty - 8),
-      'text-anchor': thrAnchor, fill: '#9a5b13', 'font-size': 11, 'font-weight': 700
+      x: tx + thrDx, y: Math.max(pad.top + 12, ty - 9),
+      'text-anchor': thrAnchor, fill: '#9a5b13', 'font-size': 11, 'font-weight': 700,
+      stroke: '#f5f3ec', 'stroke-width': 3.5, 'paint-order': 'stroke'
     }, res.thrMonth.ratePercent + '%'));
   }
 
@@ -264,6 +266,19 @@ function render() {
   const t = messages[code];
   const res = computeAnnualReconciliation(state);
   state = res.config;
+
+  // Law review-due notice (R130/R196): stays open, displays subtle yellow banner past reviewDue.
+  const reviewBanner = el('reviewBanner');
+  if (reviewBanner) {
+    const notice = typeof checkLawReview === 'function' ? checkLawReview() : res.reviewNotice;
+    if (notice && notice.due) {
+      reviewBanner.hidden = false;
+      reviewBanner.textContent = t.reviewDueBanner.replace('{date}', LAW_META.reviewDue);
+    } else {
+      reviewBanner.hidden = true;
+      reviewBanner.textContent = '';
+    }
+  }
 
   // Hero card
   const catBadge = el('catBadge');
@@ -304,7 +319,7 @@ function render() {
   const grossInput = el('gross');
   if (document.activeElement !== grossInput) grossInput.value = String(state.monthlyGross);
   el('grossDisplay').textContent = formatRp(state.monthlyGross);
-  el('grossRange').value = String(Math.min(60000000, Math.max(3000000, state.monthlyGross)));
+  syncAmountRange(el('grossRange'), state.monthlyGross, 3000000, 60000000, 250000);
 
   const thrInput = el('thr');
   if (document.activeElement !== thrInput) thrInput.value = String(state.thrBonus);
@@ -445,8 +460,8 @@ el('shareBtn').onclick = async () => {
     }
   }
   try {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(shareUrl ? text + '\n' + shareUrl : text);
+    if ((navigator.clipboard?.writeText || typeof document.execCommand === 'function')) {
+      await copyWithSelection(shareUrl ? text + '\n' + shareUrl : text);
       showToast(t.shareCopied);
     } else {
       showToast(t.shareFailed);
@@ -499,3 +514,40 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}
+
+async function copyWithSelection(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+  } catch { /* Try the selected text below. */ }
+  const field = document.createElement('textarea');
+  const focus = document.activeElement;
+  field.value = text;
+  field.readOnly = true;
+  field.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+  try {
+    (document.querySelector('dialog:modal') || document.body).append(field);
+    field.focus({ preventScroll: true });
+    field.select();
+    if (!document.execCommand('copy')) throw new Error('Copy unavailable');
+  } finally {
+    field.remove();
+    focus?.focus({ preventScroll: true });
+  }
+}
